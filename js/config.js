@@ -21,8 +21,9 @@ export const EMBED_ALLOW = [];
 // Batas frekuensi iklan pre-roll: jeda minimal (menit) antar iklan per perangkat. 0 = iklan di setiap video (perilaku lama).
 export const AD_FREQ_CAP_MIN = 0;
 
-// Iklan video VAST (Hilltop, pre-roll), tampil di SETIAP video yang baru dibuka. Kosongkan "" untuk mematikan.
-export const AD_VAST_PRIMARY = "https://gregariousstretch.com/dxmLF.zddyG/Nkv/ZuG/Ug/FemmS9Yu/Z/U/ljk/PNT/cf2/M/D/YCxsOtDPU_tuNyz/Y-w/NOjVE/4qOOQs";
+// Iklan video VAST (HilltopAds, zona "video_vidora", pre-roll), hanya untuk video MP4/WEBM langsung; embed/iframe tidak memakainya.
+// URL ini disalin dari dashboard HilltopAds. Jangan diubah/ditebak; bila zona diganti, salin ulang URL barunya. Kosongkan "" untuk mematikan.
+export const AD_VAST_PRIMARY = "https://spitefulmom.com/d/mwFgzsd.GLNcvLZNGEUc/Veyms9EuAZ/UClGkHPiTYc-2lM/DMYSxtOgD/UGt/NIzXYjwINJjAEa4gOrQW";
 
 // Iklan cadangan (ExoClick, format VAST). Dipakai otomatis bila VAST utama kosong/gagal dimuat. Isi dengan URL VAST dari panel ExoClick; kosongkan "" untuk mematikan.
 export const AD_VAST_BACKUP = "";
