@@ -1,21 +1,35 @@
-// Popunder HilltopAds. Hanya dipasang di beranda (index.html) agar tidak mengganggu pemutar dan pre-roll.
-// Skrip iklan tidak dimuat lagi selama CAP_HOURS setelah ketukan pertama pengunjung.
+// Popunder HilltopAds.
+// Beranda: 1x per CAP_HOURS. Halaman video: hanya pada setiap video ke-EVERY_N_VIDEOS (3, 6, 9, ...).
 const AD_POPUNDER_SRC = 'https://spitefulmom.com/c.D/9i6obL2n5/l/SuWdQX9WN/z/cs4/MPzqERyjNKSz0P3/NozRg/zbM_TTIr5v'; // kosongkan '' untuk mematikan
-const CAP_HOURS = 24;
-const KEY = 'poplast';
+const CAP_HOURS = 24;       // khusus beranda
+const EVERY_N_VIDEOS = 3;   // khusus halaman video
 
-let recent = false;
-try { recent = Date.now() - (+localStorage.getItem(KEY) || 0) < CAP_HOURS * 3600000; } catch {}
+const videoId = (location.pathname.match(/[0-9a-f-]{36}$/i) || [])[0] || new URLSearchParams(location.search).get('id');
 
-if (AD_POPUNDER_SRC && !recent) {
+let show = false;
+try {
+  if (videoId) {
+    // Memuat ulang video yang sama tidak menambah hitungan.
+    if (localStorage.getItem('poplastv') !== videoId) {
+      const n = (+localStorage.getItem('popcount') || 0) + 1;
+      localStorage.setItem('popcount', n);
+      localStorage.setItem('poplastv', videoId);
+      show = n % EVERY_N_VIDEOS === 0;
+    }
+  } else {
+    show = Date.now() - (+localStorage.getItem('poplast') || 0) >= CAP_HOURS * 3600000;
+  }
+} catch {} // penyimpanan diblokir: tidak menampilkan popunder
+
+if (AD_POPUNDER_SRC && show) {
   const s = document.createElement('script');
   s.settings = {};
   s.src = AD_POPUNDER_SRC;
   s.async = true;
   s.referrerPolicy = 'no-referrer-when-downgrade';
-  // Waktu baru dicatat bila skrip berhasil dimuat (tidak diblokir) dan pengunjung mengetuk halaman.
-  s.onload = () => document.addEventListener('click', () => {
-    try { localStorage.setItem(KEY, Date.now()); } catch {}
+  // Batas 24 jam beranda dicatat bila skrip berhasil dimuat dan pengunjung mengetuk halaman.
+  if (!videoId) s.onload = () => document.addEventListener('click', () => {
+    try { localStorage.setItem('poplast', Date.now()); } catch {}
   }, { once: true, capture: true });
   document.body.appendChild(s);
 }
