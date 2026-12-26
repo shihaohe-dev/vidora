@@ -1,7 +1,7 @@
 // Popunder HilltopAds.
 // Beranda: 1x per CAP_HOURS. Halaman video: hanya pada setiap video ke-EVERY_N_VIDEOS (3, 6, 9, ...).
 const AD_POPUNDER_SRC = 'https://spitefulmom.com/c.D/9i6obL2n5/l/SuWdQX9WN/z/cs4/MPzqERyjNKSz0P3/NozRg/zbM_TTIr5v'; // kosongkan '' untuk mematikan
-const CAP_HOURS = 24;       // khusus beranda
+const CAP_HOURS = 1;       // khusus beranda
 const EVERY_N_VIDEOS = 3;   // khusus halaman video
 
 const videoId = (location.pathname.match(/[0-9a-f-]{36}$/i) || [])[0] || new URLSearchParams(location.search).get('id');
