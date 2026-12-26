@@ -29,7 +29,7 @@ export const AD_VAST_PRIMARY = "https://spitefulmom.com/d/mwFgzsd.GLNcvLZNGEUc/V
 export const AD_VAST_BACKUP = "";
 
 // Tautan sosial (tampil di footer semua halaman). Kosongkan "" / [] untuk menyembunyikan.
-export const TELEGRAM_URL = "https://t.me/viral_lokalid";   // contoh: "https://t.me/namachannel"
+export const TELEGRAM_URL = "https://t.me/pemersatubangsa180";   // contoh: "https://t.me/namachannel"
 export const X_ACCOUNTS = [       // contoh: { name: "@akun1", url: "https://x.com/akun1" }
    { name: "AyuMood", url: "https://x.com/AyuMoodvc5" },
   // { name: "@akun2", url: "https://x.com/akun2" },
