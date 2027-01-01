@@ -1,5 +1,5 @@
 import { supabase, $, esc, card, lazyVideos, layout, randomVideos, SITE } from './app.js';
-import { initPreroll } from './ads.js';
+import { initPreroll, prerollPossible } from './ads.js';
 import { EMBED_ALLOW } from './config.js';
 layout();
 const id = (location.pathname.match(/[0-9a-f-]{36}$/i) || [])[0] || new URLSearchParams(location.search).get('id');
@@ -39,6 +39,8 @@ const box = $('#watch');
         if (r.ok && (await r.json()).counted) bump();
       }).catch(() => {});
   };
+  // Beri tahu popunder.js: popunder dilarang di halaman yang masih bisa menayangkan iklan video.
+  document.body.dataset.preroll = vEl && prerollPossible() ? 'yes' : 'no';
   if (vEl) { vEl.addEventListener('play', count, { once: true }); initPreroll(vEl); }
   else if (ok) setTimeout(() => { if (!document.hidden) count(); }, 5000);
 
