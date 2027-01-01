@@ -2,6 +2,7 @@
 // Video embed/iframe tidak pernah memanggil file ini (lihat watch.js) dan memakai pemutar/monetisasi penyedia embed sendiri.
 // Aturan: iklan gagal / lambat / kosong / macet => video konten tetap diputar (iklan tidak pernah menahan konten).
 import { AD_VAST_PRIMARY, AD_VAST_BACKUP, AD_FREQ_CAP_MIN } from './config.js';
+import { timeReached, recent } from './adgate.js';
 
 const text = el => (el?.textContent || '').trim();
 const all = (root, tag) => [...root.getElementsByTagName(tag)];
@@ -236,6 +237,8 @@ async function leaveFullscreen(vEl) {
   } catch {}
 }
 
+export const prerollPossible = () => SOURCES.length > 0 && !capped();
+
 const capped = () => { const m = +AD_FREQ_CAP_MIN || 0; if (!m) return false; try { return Date.now() - (+localStorage.getItem('adlast') || 0) < m * 60000; } catch { return false; } };
 const markShown = () => { try { localStorage.setItem('adlast', Date.now()); } catch {} };
 
@@ -256,7 +259,10 @@ export function initPreroll(vEl) {
 
   let locked = false;
   const relock = () => { if (locked) vEl.pause(); };   // pengguna menekan play lagi saat iklan/menunggu: tahan konten
-  vEl.addEventListener('play', async () => {
+  const onPlay = async () => {
+    // Belum cukup lama di situs, atau popunder baru saja muncul: video langsung diputar, dicek lagi pada play berikutnya.
+    if (!timeReached() || recent('popshown')) return;
+    vEl.removeEventListener('play', onPlay);
     locked = true; vEl.pause(); vEl.addEventListener('play', relock);
     let aborted = false;
     try {
@@ -271,5 +277,6 @@ export function initPreroll(vEl) {
       }
     } catch (e) { console.warn('iklan dilewati:', e); }
     finally { locked = false; vEl.removeEventListener('play', relock); if (!aborted) vEl.play().catch(() => {}); }
-  }, { once: true });
+  };
+  vEl.addEventListener('play', onPlay);
 }
