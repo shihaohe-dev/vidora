@@ -1,49 +1,29 @@
-// Popunder HilltopAds.
-import { timeReached, recent } from './adgate.js';
-// Beranda: 1x per CAP_HOURS. Halaman video: hanya pada setiap video ke-EVERY_N_VIDEOS (3, 6, 9, ...).
-const AD_POPUNDER_SRC = 'https://spitefulmom.com/c.D/9i6obL2n5/l/SuWdQX9WN/z/cs4/MPzqERyjNKSz0P3/NozRg/zbM_TTIr5v'; // kosongkan '' untuk mematikan
-const CAP_HOURS = 1;       // khusus beranda
-const EVERY_N_VIDEOS = 3;   // khusus halaman video
+// Popunder Adsterra, khusus beranda.
+const SRC = 'https://sufae.com/1/4a7e93dcd2f83346907f848e3096714d'; // kosongkan '' untuk mematikan
+const DELAY_S = 30;    // detik (hanya saat tab terlihat) sebelum skrip iklan dimuat
+const CAP_HOURS = 12;  // jeda minimal antar popunder per perangkat
+const KEY = 'poplast';
 
-const videoId = (location.pathname.match(/[0-9a-f-]{36}$/i) || [])[0] || new URLSearchParams(location.search).get('id');
-
-let show = false;
-try {
-  if (videoId) {
-    // Memuat ulang video yang sama tidak menambah hitungan.
-    if (localStorage.getItem('poplastv') !== videoId) {
-      const n = (+localStorage.getItem('popcount') || 0) + 1;
-      localStorage.setItem('popcount', n);
-      localStorage.setItem('poplastv', videoId);
-      show = n % EVERY_N_VIDEOS === 0;
-    }
-  } else {
-    show = Date.now() - (+localStorage.getItem('poplast') || 0) >= CAP_HOURS * 3600000;
-  }
-} catch {} // penyimpanan diblokir: tidak menampilkan popunder
+// Penyimpanan diblokir: anggap masih dalam jeda, iklan tidak dimuat.
+const capped = () => { try { return Date.now() - (+localStorage.getItem(KEY) || 0) < CAP_HOURS * 3600000; } catch { return true; } };
 
 function load() {
   const s = document.createElement('script');
-  s.settings = {};
-  s.src = AD_POPUNDER_SRC;
+  s.setAttribute('data-cfasync', 'false');
+  s.src = SRC;
   s.async = true;
-  s.referrerPolicy = 'no-referrer-when-downgrade';
-  // Dicatat bila skrip berhasil dimuat dan pengunjung mengetuk halaman.
+  // Dicatat pada ketukan pertama setelah skrip iklan siap.
   s.onload = () => document.addEventListener('click', () => {
-    try {
-      localStorage.setItem('popshown', Date.now());          // jeda ke iklan video
-      if (!videoId) localStorage.setItem('poplast', Date.now()); // batas beranda
-    } catch {}
+    try { localStorage.setItem(KEY, Date.now()); } catch {}
   }, { once: true, capture: true });
   document.body.appendChild(s);
 }
 
-if (AD_POPUNDER_SRC && show) {
+if (SRC && !capped()) {
+  let seconds = 0;
   const timer = setInterval(() => {
-    // Halaman video: tunggu watch.js menentukan apakah iklan video bisa tayang di sini.
-    if (videoId && document.body.dataset.preroll !== 'no') return;
-    if (!timeReached() || recent('adlast')) return;
+    if (document.hidden || ++seconds < DELAY_S) return;
     clearInterval(timer);
-    load();
+    if (!capped()) load();
   }, 1000);
 }
