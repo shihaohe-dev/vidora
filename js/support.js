@@ -1,7 +1,7 @@
 // Jendela sponsor (Adsterra Smartlink) di halaman video. Opsional dan selalu bisa ditutup.
 const LINK = 'https://apiguinee.org/4/b1131e78c2607ea9b1b36130d0afe67d'; // Smartlink Adsterra; '' = mati
 const AFTER_S = 30;     // detik menonton (embed: detik di halaman)
-const CAP_HOURS = 24;   // paling sering 1x per perangkat dalam jangka ini
+const CAP_HOURS = 1;   // paling sering 1x per perangkat dalam jangka ini
 const KEY = 'sponsorlast';
 
 const capped = () => { try { return Date.now() - (+localStorage.getItem(KEY) || 0) < CAP_HOURS * 3600000; } catch { return true; } };
